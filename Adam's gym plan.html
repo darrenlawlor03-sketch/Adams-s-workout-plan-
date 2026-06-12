@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adam's Personal Training Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #0a0a0a; --white: #ffffff; --accent: #00C8FF; --accent-dark: #009bbf;
+    --gray-900: #111111; --gray-800: #1a1a1a; --gray-700: #252525;
+    --gray-600: #333333; --gray-400: #888888; --gray-200: #cccccc;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--white); font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+  .hero { position: relative; height: 100svh; min-height: 500px; display: flex; flex-direction: column; justify-content: flex-end; padding: 2.5rem 1.5rem; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background-image: url('https://images.unsplash.com/photo-1517963879433-6ad2171073fb?w=800&q=80'); background-size: cover; background-position: center 40%; filter: brightness(0.3); z-index: 0; }
+  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,10,10,1) 0%, rgba(10,10,10,0.4) 50%, transparent 100%); z-index: 1; }
+  .hero-content { position: relative; z-index: 2; }
+  .hero-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; }
+  .hero-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(58px, 15vw, 86px); line-height: 0.9; color: var(--white); letter-spacing: 0.02em; }
+  .hero-title span { color: var(--accent); }
+  .hero-sub { font-size: 14px; color: var(--gray-400); margin-top: 1rem; max-width: 320px; }
+  .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1.25rem; }
+  .pill { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 12px; border-radius: 100px; border: 1px solid var(--gray-600); color: var(--gray-200); }
+  .pill.accent { background: var(--accent); color: var(--black); border-color: var(--accent); }
+
+  .section { padding: 2.5rem 1.5rem; }
+  .section + .section { padding-top: 0; }
+  .section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.4rem; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 38px; line-height: 1; letter-spacing: 0.03em; margin-bottom: 1.25rem; }
+
+  .week-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+  .week-card { background: var(--gray-800); border-radius: 14px; padding: 1rem; border: 1px solid var(--gray-700); }
+  .week-card.full { grid-column: span 2; }
+  .week-card.optional { border-color: var(--gray-600); border-style: dashed; }
+  .week-card-day { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+  .week-card-name { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 0.04em; color: var(--white); }
+  .week-card-desc { font-size: 11px; color: var(--gray-400); margin-top: 3px; }
+
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 1.25rem; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn { flex-shrink: 0; padding: 8px 16px; border-radius: 100px; border: 1px solid var(--gray-600); background: transparent; color: var(--gray-400); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .tab-btn.active { background: var(--accent); color: var(--black); border-color: var(--accent); font-weight: 600; }
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+
+  .progress-wrap { margin-bottom: 1.25rem; }
+  .progress-track { height: 3px; background: var(--gray-700); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 3px; background: var(--accent); border-radius: 2px; transition: width 0.35s cubic-bezier(.4,0,.2,1); width: 0%; }
+  .progress-text { font-size: 11px; color: var(--gray-400); margin-top: 5px; }
+
+  .ex-card { background: var(--gray-800); border: 1px solid var(--gray-700); border-radius: 14px; overflow: hidden; margin-bottom: 10px; transition: border-color 0.15s; }
+  .ex-card.all-done { border-color: var(--accent); }
+  .ex-main { display: flex; align-items: center; gap: 12px; padding: 0.9rem 1rem; }
+  .ex-thumb { width: 56px; height: 56px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 28px; position: relative; overflow: hidden; }
+  .ex-thumb-bg { position: absolute; inset: 0; border-radius: 10px; }
+  .ex-thumb-emoji { position: relative; z-index: 1; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.4)); }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-name { font-size: 14px; font-weight: 600; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ex-sets-label { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+  .ex-sets-label span { color: var(--accent); font-weight: 600; }
+  .ex-note-text { font-size: 11px; color: var(--gray-400); font-style: italic; padding: 0 1rem 0.7rem; }
+  .ex-bottom { border-top: 1px solid var(--gray-700); padding: 0.7rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .set-dots { display: flex; gap: 6px; align-items: center; }
+  .set-dot { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--gray-600); background: transparent; color: var(--gray-400); font-size: 11px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s; font-family: 'Inter', sans-serif; }
+  .set-dot.done { background: var(--accent); border-color: var(--accent); color: var(--black); }
+  .video-btn { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--black); background: var(--accent); border: none; padding: 6px 12px; border-radius: 100px; cursor: pointer; text-decoration: none; white-space: nowrap; flex-shrink: 0; font-family: 'Inter', sans-serif; }
+  .video-btn svg { width: 11px; height: 11px; fill: var(--black); }
+
+  .weight-section { border-top: 1px solid var(--gray-700); padding: 0.75rem 1rem; }
+  .weight-toggle { background: none; border: none; color: var(--gray-400); font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 5px; padding: 0; }
+  .weight-toggle svg { width: 12px; height: 12px; fill: none; stroke: var(--gray-400); stroke-width: 2; transition: transform 0.2s; }
+  .weight-toggle.open svg { transform: rotate(180deg); }
+  .weight-body { display: none; margin-top: 0.75rem; }
+  .weight-body.open { display: block; }
+  .weight-input-row { display: flex; gap: 8px; align-items: center; margin-bottom: 0.6rem; }
+  .weight-input { background: var(--gray-900); border: 1px solid var(--gray-600); border-radius: 8px; color: var(--white); font-family: 'Inter', sans-serif; font-size: 13px; padding: 6px 10px; width: 90px; }
+  .weight-input::placeholder { color: var(--gray-600); }
+  .weight-unit { font-size: 12px; color: var(--gray-400); }
+  .weight-save-btn { background: var(--gray-700); border: none; color: var(--white); font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 8px; cursor: pointer; }
+  .weight-save-btn:active { background: var(--gray-600); }
+  .weight-log-list { list-style: none; }
+  .weight-log-list li { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--gray-400); padding: 4px 0; border-bottom: 1px solid var(--gray-700); }
+  .weight-log-list li:last-child { border-bottom: none; }
+  .weight-log-list .w-val { color: var(--white); font-weight: 600; }
+  .weight-log-list .w-del { background: none; border: none; color: var(--gray-600); cursor: pointer; font-size: 14px; padding: 0 4px; }
+  .weight-pb { font-size: 11px; color: var(--accent); font-weight: 600; margin-top: 6px; }
+  .weight-empty { font-size: 11px; color: var(--gray-600); font-style: italic; }
+
+  .reset-btn { background: none; border: 1px solid var(--gray-700); color: var(--gray-400); font-family: 'Inter', sans-serif; font-size: 12px; padding: 7px 16px; border-radius: 100px; cursor: pointer; margin-top: 0.5rem; }
+
+  .rules { padding: 2.5rem 1.5rem 3rem; }
+  .rule-item { display: flex; gap: 14px; align-items: flex-start; padding: 1rem 0; border-bottom: 1px solid var(--gray-800); }
+  .rule-num { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--accent); line-height: 1; flex-shrink: 0; width: 28px; }
+  .rule-text strong { display: block; font-size: 14px; font-weight: 600; color: var(--white); margin-bottom: 2px; }
+  .rule-text p { font-size: 13px; color: var(--gray-400); }
+
+  footer { padding: 2rem 1.5rem; text-align: center; border-top: 1px solid var(--gray-800); }
+  footer p { font-size: 12px; color: var(--gray-400); }
+  .easter-egg { cursor: pointer; display: inline; }
+  .easter-egg-text { display: none; color: var(--accent); font-weight: 600; }
+  .easter-egg.revealed .easter-egg-text { display: inline; }
+  .easter-egg.revealed .easter-egg-hidden { display: none; }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Adam's Personal Training Plan</p>
+    <h1 class="hero-title">START<br><span>STRONG</span></h1>
+    <p class="hero-sub">A simple, controlled dumbbell program built for steady strength gains. No rush, no nonsense.</p>
+    <div class="hero-pills">
+      <span class="pill accent">Dumbbells + bench</span>
+      <span class="pill">3 days / week</span>
+      <span class="pill">Strength + size</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <p class="section-label">The program</p>
+  <h2 class="section-title">Your week</h2>
+  <div class="week-grid">
+    <div class="week-card">
+      <p class="week-card-day">Day 1</p>
+      <p class="week-card-name">Upper A</p>
+      <p class="week-card-desc">Push — chest, shoulders, tris</p>
+    </div>
+    <div class="week-card">
+      <p class="week-card-day">Day 2</p>
+      <p class="week-card-name">Lower</p>
+      <p class="week-card-desc">Legs, glutes, core</p>
+    </div>
+    <div class="week-card full">
+      <p class="week-card-day">Day 3</p>
+      <p class="week-card-name">Upper B</p>
+      <p class="week-card-desc">Pull — back, biceps, rear delts</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <p class="section-label">Training</p>
+  <h2 class="section-title">The workouts</h2>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchDay('ua')">Upper A</button>
+    <button class="tab-btn" onclick="switchDay('ub')">Upper B</button>
+    <button class="tab-btn" onclick="switchDay('lo')">Lower</button>
+  </div>
+
+  <div class="day-panel active" id="panel-ua">
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="fill-ua"></div></div>
+      <p class="progress-text" id="prog-ua">0 / 15 sets done</p>
+    </div>
+    <div id="exercises-ua"></div>
+    <button class="reset-btn" onclick="resetDay('ua')">↺ Reset day</button>
+  </div>
+
+  <div class="day-panel" id="panel-ub">
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="fill-ub"></div></div>
+      <p class="progress-text" id="prog-ub">0 / 15 sets done</p>
+    </div>
+    <div id="exercises-ub"></div>
+    <button class="reset-btn" onclick="resetDay('ub')">↺ Reset day</button>
+  </div>
+
+  <div class="day-panel" id="panel-lo">
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="fill-lo"></div></div>
+      <p class="progress-text" id="prog-lo">0 / 15 sets done</p>
+    </div>
+    <div id="exercises-lo"></div>
+    <button class="reset-btn" onclick="resetDay('lo')">↺ Reset day</button>
+  </div>
+</section>
+
+<section class="rules">
+  <p class="section-label">The rules</p>
+  <h2 class="section-title">How to get results</h2>
+  <div class="rule-item">
+    <span class="rule-num">1</span>
+    <div class="rule-text">
+      <strong>Slow and controlled always wins</strong>
+      <p>Take 2–3 seconds on the way down for every rep. This builds more muscle and keeps you safe. Never rush a movement.</p>
+    </div>
+  </div>
+  <div class="rule-item">
+    <span class="rule-num">2</span>
+    <div class="rule-text">
+      <strong>Sit or support when you can</strong>
+      <p>Most exercises here are seated or bench-supported. Use that support — it lets you focus on the muscle instead of your balance.</p>
+    </div>
+  </div>
+  <div class="rule-item">
+    <span class="rule-num">3</span>
+    <div class="rule-text">
+      <strong>Start lighter than you think</strong>
+      <p>Pick a weight where the last rep is a little tough but your form stays clean. Add weight gradually week by week — that's how strength is built.</p>
+    </div>
+  </div>
+  <div class="rule-item">
+    <span class="rule-num">4</span>
+    <div class="rule-text">
+      <strong>Rest properly between sets</strong>
+      <p>90 seconds minimum between sets. Use the time to watch the form video for the next exercise if you need a refresher.</p>
+    </div>
+  </div>
+  <div class="rule-item" style="border:none">
+    <span class="rule-num">5</span>
+    <div class="rule-text">
+      <strong>Consistency beats intensity</strong>
+      <p>3 solid sessions a week every week beats going hard once and burning out. Show up, do the work, go home. Repeat.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>
+    <span class="easter-egg" id="egg" onclick="revealEgg()">
+      <span class="easter-egg-hidden">Built for Adam. Tap to find out who made this 👀</span>
+      <span class="easter-egg-text">🏆 Crafted with love by your god-gifted, absolutely extraordinary, dashingly handsome brother Darren. You owe him one. Maybe two. Put in the work. 💪</span>
+    </span>
+  </p>
+</footer>
+
+<script>
+const stickers = {
+  "Seated dumbbell press":       { emoji: "🏋️", bg: "#1a1a2e" },
+  "Dumbbell chest press (bench)":{ emoji: "💪", bg: "#1a2e1a" },
+  "Dumbbell chest fly (bench)":  { emoji: "🦅", bg: "#2e1a1a" },
+  "Seated lateral raise":        { emoji: "⚡", bg: "#2e2a1a" },
+  "Tricep overhead extension":   { emoji: "💥", bg: "#1a2a2e" },
+  "Seated dumbbell row":         { emoji: "🦾", bg: "#2e1a2e" },
+  "Dumbbell bicep curl":         { emoji: "🎯", bg: "#2e2e1a" },
+  "Dumbbell hammer curl":        { emoji: "🔨", bg: "#1a1a2e" },
+  "Rear delt fly (bench)":       { emoji: "🎪", bg: "#2e1a1a" },
+  "Dumbbell shrugs":             { emoji: "🤷", bg: "#1a2e2e" },
+  "Goblet squat":                { emoji: "🏆", bg: "#1a2a1a" },
+  "Seated leg extension (dumbbell)":{ emoji: "🦵", bg: "#2a1a2e" },
+  "Romanian deadlift":           { emoji: "⚙️",  bg: "#2e2a1a" },
+  "Dumbbell glute bridge":       { emoji: "🚀", bg: "#1a2e2e" },
+  "Dead bug (core)":             { emoji: "🧱", bg: "#2e1a2e" },
+};
+
+const plans = {
+  ua: [
+    { name: "Dumbbell chest press (bench)", sets: 3, reps: "10–12", note: "Lie on bench, controlled press — no bouncing off chest",     search: "dumbbell chest press bench form beginners" },
+    { name: "Dumbbell chest fly (bench)",   sets: 3, reps: "12",    note: "Wide arc, feel the stretch — go light here",                 search: "dumbbell chest fly bench form tutorial" },
+    { name: "Seated dumbbell press",        sets: 3, reps: "10–12", note: "Sit upright on bench, press straight up, no arching back",   search: "seated dumbbell shoulder press form beginners" },
+    { name: "Seated lateral raise",         sets: 3, reps: "12–15", note: "Sit on edge of bench, raise to shoulder height only",        search: "seated dumbbell lateral raise form tutorial" },
+    { name: "Tricep overhead extension",    sets: 3, reps: "12",    note: "Sit on bench, both hands on one dumbbell, elbows in tight",  search: "seated tricep overhead extension dumbbell form" },
+  ],
+  ub: [
+    { name: "Seated dumbbell row",          sets: 3, reps: "10–12", note: "Sit on bench edge, lean slightly forward, row to hip",       search: "seated dumbbell row form tutorial beginners" },
+    { name: "Rear delt fly (bench)",        sets: 3, reps: "12–15", note: "Lie chest-down on incline bench, raise arms out to sides",   search: "dumbbell rear delt fly incline bench form" },
+    { name: "Dumbbell bicep curl",          sets: 3, reps: "10–12", note: "Seated on bench, no swinging — slow on the way down",        search: "seated dumbbell bicep curl form beginners" },
+    { name: "Dumbbell hammer curl",         sets: 3, reps: "10–12", note: "Neutral grip, seated, squeeze at the top",                   search: "seated dumbbell hammer curl form tutorial" },
+    { name: "Dumbbell shrugs",              sets: 3, reps: "15",    note: "Stand tall, shrug straight up, hold 1 sec at top",           search: "dumbbell shrugs proper form tutorial" },
+  ],
+  lo: [
+    { name: "Goblet squat",                      sets: 3, reps: "10–12", note: "Hold dumbbell at chest, squat down slowly — great for form",  search: "goblet squat proper form tutorial beginners" },
+    { name: "Romanian deadlift",                 sets: 3, reps: "10",    note: "Soft knees, hinge at hips, keep back flat and bar close",     search: "dumbbell romanian deadlift form for beginners" },
+    { name: "Dumbbell glute bridge",             sets: 3, reps: "12",    note: "Lie on floor, dumbbell on hips, drive hips up and squeeze",   search: "dumbbell glute bridge form tutorial" },
+    { name: "Seated leg extension (dumbbell)",   sets: 3, reps: "12–15", note: "Sit on bench, dumbbell between feet, extend legs slowly",     search: "seated dumbbell leg extension form tutorial" },
+    { name: "Dead bug (core)",                   sets: 3, reps: "8 each", note: "Lie on back, opposite arm and leg lower slowly — no rush",   search: "dead bug exercise core form tutorial" },
+  ],
+};
+
+const state = {};
+
+function getWeightLog() {
+  try { return JSON.parse(localStorage.getItem('adam_weights') || '{}'); } catch(e) { return {}; }
+}
+function saveWeightLog(log) {
+  try { localStorage.setItem('adam_weights', JSON.stringify(log)); } catch(e) {}
+}
+
+function ytSearch(query) {
+  window.open("https://www.youtube.com/results?search_query=" + encodeURIComponent(query), '_blank');
+}
+
+function toggleWeightSection(id) {
+  const body = document.getElementById('wb-' + id);
+  const btn = document.getElementById('wt-' + id);
+  const open = body.classList.toggle('open');
+  btn.classList.toggle('open', open);
+}
+
+function saveWeight(exKey) {
+  const input = document.getElementById('wi-' + exKey);
+  const val = parseFloat(input.value);
+  if (!val || val <= 0) return;
+  const log = getWeightLog();
+  if (!log[exKey]) log[exKey] = [];
+  const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  log[exKey].unshift({ kg: val, date });
+  if (log[exKey].length > 10) log[exKey] = log[exKey].slice(0, 10);
+  saveWeightLog(log);
+  input.value = '';
+  renderWeightLog(exKey);
+}
+
+function deleteWeight(exKey, idx) {
+  const log = getWeightLog();
+  if (log[exKey]) { log[exKey].splice(idx, 1); saveWeightLog(log); }
+  renderWeightLog(exKey);
+}
+
+function renderWeightLog(exKey) {
+  const log = getWeightLog();
+  const entries = log[exKey] || [];
+  const listEl = document.getElementById('wl-' + exKey);
+  const pbEl = document.getElementById('wpb-' + exKey);
+  if (!listEl) return;
+  if (entries.length === 0) {
+    listEl.innerHTML = '<li style="border:none"><span class="weight-empty">No entries yet — log your first session!</span></li>';
+    pbEl.textContent = '';
+    return;
+  }
+  const pb = Math.max(...entries.map(e => e.kg));
+  pbEl.textContent = '🏆 Personal best: ' + pb + ' kg';
+  listEl.innerHTML = entries.map((e, i) =>
+    `<li><span style="color:var(--gray-400)">${e.date}</span><span class="w-val">${e.kg} kg</span><button class="w-del" onclick="deleteWeight('${exKey}',${i})">×</button></li>`
+  ).join('');
+}
+
+function buildDay(dayId) {
+  const exs = plans[dayId];
+  if (!state[dayId]) state[dayId] = exs.map(e => Array(e.sets).fill(false));
+  const container = document.getElementById('exercises-' + dayId);
+  let html = '';
+
+  exs.forEach((ex, ei) => {
+    const sticker = stickers[ex.name] || { emoji: '💪', bg: '#1a1a1a' };
+    const allDone = state[dayId][ei].every(Boolean);
+    const exKey = (dayId + '_' + ei).replace(/[^a-z0-9_]/g, '_');
+
+    html += `<div class="ex-card${allDone ? ' all-done' : ''}">
+      <div class="ex-main">
+        <div class="ex-thumb">
+          <div class="ex-thumb-bg" style="background:${sticker.bg}"></div>
+          <span class="ex-thumb-emoji">${sticker.emoji}</span>
+        </div>
+        <div class="ex-info">
+          <p class="ex-name">${ex.name}</p>
+          <p class="ex-sets-label"><span>${ex.sets} sets</span> × ${ex.reps} reps</p>
+        </div>
+      </div>
+      <p class="ex-note-text">${ex.note}</p>
+      <div class="ex-bottom">
+        <div class="set-dots">`;
+
+    for (let s = 0; s < ex.sets; s++) {
+      const done = state[dayId][ei][s];
+      html += `<button class="set-dot${done ? ' done' : ''}" onclick="toggleSet('${dayId}',${ei},${s})">${done ? '✓' : s + 1}</button>`;
+    }
+
+    html += `</div>
+        <button class="video-btn" onclick="ytSearch('${ex.search}')">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8 5v14l11-7z"/></svg>
+          Form video
+        </button>
+      </div>
+      <div class="weight-section">
+        <button class="weight-toggle" id="wt-${exKey}" onclick="toggleWeightSection('${exKey}')">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          Track weight
+        </button>
+        <div class="weight-body" id="wb-${exKey}">
+          <div class="weight-input-row">
+            <input class="weight-input" id="wi-${exKey}" type="number" step="0.5" min="0" placeholder="e.g. 10">
+            <span class="weight-unit">kg</span>
+            <button class="weight-save-btn" onclick="saveWeight('${exKey}')">Save</button>
+          </div>
+          <ul class="weight-log-list" id="wl-${exKey}"></ul>
+          <p class="weight-pb" id="wpb-${exKey}"></p>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  container.innerHTML = html;
+  exs.forEach((_, ei) => {
+    const exKey = (dayId + '_' + ei).replace(/[^a-z0-9_]/g, '_');
+    renderWeightLog(exKey);
+  });
+  updateProgress(dayId);
+}
+
+function toggleSet(dayId, ei, si) {
+  state[dayId][ei][si] = !state[dayId][ei][si];
+  buildDay(dayId);
+}
+
+function resetDay(dayId) {
+  state[dayId] = plans[dayId].map(e => Array(e.sets).fill(false));
+  buildDay(dayId);
+}
+
+function updateProgress(dayId) {
+  const total = plans[dayId].reduce((a, e) => a + e.sets, 0);
+  const done = state[dayId].flat().filter(Boolean).length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('fill-' + dayId).style.width = pct + '%';
+  document.getElementById('prog-' + dayId).textContent = `${done} / ${total} sets done`;
+}
+
+function switchDay(dayId) {
+  const ids = ['ua','ub','lo'];
+  document.querySelectorAll('.tab-btn').forEach((t, i) => t.classList.toggle('active', ids[i] === dayId));
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + dayId).classList.add('active');
+}
+
+function revealEgg() {
+  document.getElementById('egg').classList.toggle('revealed');
+}
+
+['ua','ub','lo'].forEach(buildDay);
+</script>
+</body>
+</html>
